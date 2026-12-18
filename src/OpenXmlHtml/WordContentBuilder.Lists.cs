@@ -71,7 +71,7 @@ static partial class WordContentBuilder
             startOverride = 1;
             var startAttr = element.GetAttribute("start");
             if (startAttr != null &&
-                int.TryParse(startAttr, out var startVal))
+                int.TryParse(startAttr, NumberStyles.Integer, CultureInfo.InvariantCulture, out var startVal))
             {
                 startOverride = startVal;
             }

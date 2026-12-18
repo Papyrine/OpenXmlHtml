@@ -28,7 +28,7 @@ static partial class WordContentBuilder
                 });
         }
 
-        footnotesPart.Footnotes!.Append(
+        footnotesPart.Footnotes!.AppendChild(
             new Footnote(
                 new Paragraph(
                     new Run(
