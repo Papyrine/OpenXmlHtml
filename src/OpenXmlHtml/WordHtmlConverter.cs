@@ -430,13 +430,11 @@ public static class WordHtmlConverter
 
     internal static SectionProperties EnsureSectionProperties(Body body, AtPageLayout? layout)
     {
-        // The body's sectPr is its last child, so look there before walking the whole body. The walk
-        // stays for a body where content was appended after it.
-        var sectionProps = body.LastChild as SectionProperties ??
-                           body.GetFirstChild<SectionProperties>();
-        if (sectionProps != null)
+        // The body's sectPr is its last child (CT_Body), and AppendHtml inserts in front of it, so only
+        // the last child needs checking.
+        if (body.LastChild is SectionProperties existing)
         {
-            return sectionProps;
+            return existing;
         }
 
         var pageSize = new PageSize
@@ -461,7 +459,7 @@ public static class WordHtmlConverter
             Gutter = 0
         };
 
-        sectionProps = new(pageSize, pageMargin);
+        var sectionProps = new SectionProperties(pageSize, pageMargin);
 
         if (layout?.ColumnCount is { } cc and > 1)
         {
