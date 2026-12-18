@@ -418,7 +418,10 @@ public static class WordHtmlConverter
 
     internal static SectionProperties EnsureSectionProperties(Body body, AtPageLayout? layout)
     {
-        var sectionProps = body.GetFirstChild<SectionProperties>();
+        // The body's sectPr is its last child, so look there before walking the whole body. The walk
+        // stays for a body where content was appended after it.
+        var sectionProps = body.LastChild as SectionProperties ??
+                           body.GetFirstChild<SectionProperties>();
         if (sectionProps != null)
         {
             return sectionProps;
