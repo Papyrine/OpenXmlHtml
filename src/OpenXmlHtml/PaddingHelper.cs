@@ -58,40 +58,40 @@ static class PaddingHelper
         // The order below — top, left, bottom, right — is the schema sequence for both types.
         if (top != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new TopMargin
                 {
-                    Width = top.Value.ToString(),
+                    Width = top.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
 
         if (left != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new LeftMargin
                 {
-                    Width = left.Value.ToString(),
+                    Width = left.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
 
         if (bottom != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new BottomMargin
                 {
-                    Width = bottom.Value.ToString(),
+                    Width = bottom.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
 
         if (right != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new RightMargin
                 {
-                    Width = right.Value.ToString(),
+                    Width = right.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }

@@ -4,7 +4,7 @@ static class WordNumberingBuilder
 
     // Where the text of an item at this level starts, which is where its later paragraphs go.
     internal static int LevelIndent(int level) =>
-        int.Parse(levelIndents[level]);
+        int.Parse(levelIndents[level], CultureInfo.InvariantCulture);
 
     internal static NumberingDefinitionsPart EnsureNumberingPart(MainDocumentPart main)
     {
@@ -57,7 +57,7 @@ static class WordNumberingBuilder
         {
             AbstractNumberId = abstractNumId
         };
-        abstractNum.Append(
+        abstractNum.AppendChild(
             new MultiLevelType
             {
                 Val = MultiLevelValues.HybridMultilevel
@@ -97,7 +97,7 @@ static class WordNumberingBuilder
             {
                 LevelIndex = i
             };
-            abstractNum.Append(level);
+            abstractNum.AppendChild(level);
         }
 
         InsertAbstractNum(numbering, abstractNum);
@@ -110,7 +110,7 @@ static class WordNumberingBuilder
         {
             AbstractNumberId = abstractNumId
         };
-        abstractNum.Append(
+        abstractNum.AppendChild(
             new MultiLevelType
             {
                 Val = MultiLevelValues.HybridMultilevel
@@ -145,7 +145,7 @@ static class WordNumberingBuilder
             {
                 LevelIndex = i
             };
-            abstractNum.Append(level);
+            abstractNum.AppendChild(level);
         }
 
         InsertAbstractNum(numbering, abstractNum);
@@ -168,7 +168,7 @@ static class WordNumberingBuilder
 
         if (startOverride != null)
         {
-            instance.Append(
+            instance.AppendChild(
                 new LevelOverride(
                     new StartOverrideNumberingValue
                     {
@@ -261,6 +261,6 @@ static class WordNumberingBuilder
             return;
         }
 
-        numbering.Append(element);
+        numbering.AppendChild(element);
     }
 }

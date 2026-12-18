@@ -517,7 +517,7 @@
         context.BookmarkId++;
         return new()
         {
-            Id = context.BookmarkId.ToString(),
+            Id = context.BookmarkId.ToString(CultureInfo.InvariantCulture),
             Name = name
         };
     }
@@ -573,7 +573,7 @@
 
         if (LastParagraph(elements) is { } last)
         {
-            last.Append(end);
+            last.AppendChild(end);
             return;
         }
 
@@ -616,7 +616,7 @@
 
         foreach (var marker in context.PendingBookmarks)
         {
-            paragraph.Append(marker);
+            paragraph.AppendChild(marker);
         }
 
         context.PendingBookmarks.Clear();
@@ -694,7 +694,7 @@
 
         if (format.HasFormatting)
         {
-            run.Append(WordHtmlConverter.BuildWordRunProperties(format));
+            run.AppendChild(WordHtmlConverter.BuildWordRunProperties(format));
         }
 
         // Every run that reaches the paragraph moves the fold state, not only the ones that came
@@ -725,7 +725,7 @@
     {
         if (value.IndexOfAny(tabOrNewline) < 0)
         {
-            run.Append(NewText(value));
+            run.AppendChild(NewText(value));
             return;
         }
 
@@ -740,16 +740,16 @@
 
             if (index > start)
             {
-                run.Append(NewText(value.Substring(start, index - start)));
+                run.AppendChild(NewText(value.Substring(start, index - start)));
             }
 
             if (value[index] == '\t')
             {
-                run.Append(new TabChar());
+                run.AppendChild(new TabChar());
             }
             else
             {
-                run.Append(new Break());
+                run.AppendChild(new Break());
             }
 
             start = index + 1;
@@ -757,7 +757,7 @@
 
         if (start < value.Length)
         {
-            run.Append(NewText(value.Substring(start)));
+            run.AppendChild(NewText(value.Substring(start)));
         }
     }
 
@@ -784,10 +784,10 @@
 
         if (format.HasFormatting)
         {
-            run.Append(WordHtmlConverter.BuildWordRunProperties(format));
+            run.AppendChild(WordHtmlConverter.BuildWordRunProperties(format));
         }
 
-        run.Append(new Break());
+        run.AppendChild(new Break());
         ctx.CurrentRuns.Add(run);
 
         // A browser drops whitespace straight after a <br>, so treat the break as a space for
@@ -936,8 +936,7 @@
             {
                 Val = "ListParagraph"
             };
-            AddParagraphProperty(
-                paragraph.ParagraphProperties,
+            paragraph.ParagraphProperties.NumberingProperties =
                 new NumberingProperties(
                     new NumberingLevelReference
                     {
@@ -946,17 +945,16 @@
                     new NumberingId
                     {
                         Val = context.ListNumId.Value
-                    }));
-            AddParagraphProperty(paragraph.ParagraphProperties, new ContextualSpacing());
+                    });
+            paragraph.ParagraphProperties.ContextualSpacing = new();
 
             if (context.ListInside)
             {
-                AddParagraphProperty(
-                    paragraph.ParagraphProperties,
+                paragraph.ParagraphProperties.Indentation =
                     new Indentation
                     {
                         Hanging = "0"
-                    });
+                    };
             }
         }
 
@@ -977,7 +975,7 @@
             context.ParagraphFormat?.WritingMode == null)
         {
             paragraph.ParagraphProperties ??= new();
-            AddParagraphProperty(paragraph.ParagraphProperties, new BiDi());
+            paragraph.ParagraphProperties.BiDi = new();
         }
 
         elements.Add(paragraph);
@@ -1051,64 +1049,33 @@
         return run.ChildElements.All(_ => _ is RunProperties);
     }
 
-    // CT_PPrBase declares its children in a fixed order, and the order css reaches this builder in
-    // is not that order: a background is read after an alignment, a border after both, and a list
-    // paragraph carries its contextualSpacing before either indentation is worked out. Word repairs
-    // what it is handed, so an appended child sat in the wrong place unnoticed until something
-    // stricter read the document. Anything new emitted into a pPr belongs in this list.
-    static Type[] paragraphPropertyOrder =
-    [
-        typeof(ParagraphStyleId),
-        typeof(PageBreakBefore),
-        typeof(NumberingProperties),
-        typeof(ParagraphBorders),
-        typeof(Shading),
-        typeof(BiDi),
-        typeof(SpacingBetweenLines),
-        typeof(Indentation),
-        typeof(ContextualSpacing),
-        typeof(Justification),
-        typeof(TextDirection)
-    ];
-
-    static void AddParagraphProperty(ParagraphProperties props, OpenXmlElement property)
-    {
-        var position = Array.IndexOf(paragraphPropertyOrder, property.GetType());
-        // An element the list does not name has no declared place to hold it to, so it goes last -
-        // which is where appending would have put it anyway.
-        var follower = position < 0
-            ? null
-            : props.ChildElements.FirstOrDefault(_ => Array.IndexOf(paragraphPropertyOrder, _.GetType()) > position);
-        if (follower == null)
-        {
-            props.Append(property);
-        }
-        else
-        {
-            follower.InsertBeforeSelf(property);
-        }
-    }
-
     // Moves a paragraph right by a list item's indent, on top of any left margin of its own: a css
     // margin inside an item is measured from the item's text, not from the page.
     static void IndentBy(ParagraphProperties props, int twips)
     {
-        var indent = props.GetFirstChild<Indentation>();
+        var indent = props.Indentation;
         if (indent == null)
         {
             indent = new();
-            AddParagraphProperty(props, indent);
+            props.Indentation = indent;
         }
 
         if (indent.Left?.Value is { } own &&
-            int.TryParse(own, out var ownTwips))
+            int.TryParse(own, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ownTwips))
         {
             twips += ownTwips;
         }
 
-        indent.Left = twips.ToString();
+        indent.Left = twips.ToString(CultureInfo.InvariantCulture);
     }
 
+    // CT_PPrBase declares its children in a fixed order, and the order css reaches this builder in
+    // is not that order: a background is read after an alignment, a border after both, and a list
+    // paragraph carries its contextualSpacing before either indentation is worked out. Word repairs
+    // what it is handed, so an appended child sat in the wrong place unnoticed until something
+    // stricter read the document. Every pPr child is therefore set through its typed property on
+    // ParagraphProperties (props.Justification = ...), which the sdk inserts in schema order, and
+    // never appended.
     static void ApplyParagraphFormat(ParagraphProperties props, ParagraphFormatState pf)
     {
         if (pf.MarginTopTwips != null ||
@@ -1119,92 +1086,89 @@
             var spacing = new SpacingBetweenLines();
             if (pf.MarginTopTwips != null)
             {
-                spacing.Before = StyleParser.ClampUnsignedTwips(pf.MarginTopTwips.Value).ToString();
+                spacing.Before = StyleParser.ClampUnsignedTwips(pf.MarginTopTwips.Value).ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.MarginBottomTwips != null)
             {
-                spacing.After = StyleParser.ClampUnsignedTwips(pf.MarginBottomTwips.Value).ToString();
+                spacing.After = StyleParser.ClampUnsignedTwips(pf.MarginBottomTwips.Value).ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.LineHeightMultiple != null)
             {
-                spacing.Line = ((int)(pf.LineHeightMultiple.Value * 240)).ToString();
+                spacing.Line = ((int)(pf.LineHeightMultiple.Value * 240)).ToString(CultureInfo.InvariantCulture);
                 spacing.LineRule = LineSpacingRuleValues.Auto;
             }
             else if (pf.LineHeightTwips != null)
             {
-                spacing.Line = pf.LineHeightTwips.Value.ToString();
+                spacing.Line = pf.LineHeightTwips.Value.ToString(CultureInfo.InvariantCulture);
                 spacing.LineRule = LineSpacingRuleValues.Exact;
             }
 
-            AddParagraphProperty(props, spacing);
+            props.SpacingBetweenLines = spacing;
         }
 
         if (pf.MarginLeftTwips != null ||
             pf.MarginRightTwips != null ||
             pf.TextIndentTwips != null)
         {
-            var existingIndent = props.GetFirstChild<Indentation>();
+            var existingIndent = props.Indentation;
             var indent = existingIndent ?? new Indentation();
             if (existingIndent == null)
             {
-                AddParagraphProperty(props, indent);
+                props.Indentation = indent;
             }
 
             if (pf.MarginLeftTwips != null)
             {
-                indent.Left = pf.MarginLeftTwips.Value.ToString();
+                indent.Left = pf.MarginLeftTwips.Value.ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.MarginRightTwips != null)
             {
-                indent.Right = pf.MarginRightTwips.Value.ToString();
+                indent.Right = pf.MarginRightTwips.Value.ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.TextIndentTwips != null)
             {
                 if (pf.TextIndentTwips.Value >= 0)
                 {
-                    indent.FirstLine = pf.TextIndentTwips.Value.ToString();
+                    indent.FirstLine = pf.TextIndentTwips.Value.ToString(CultureInfo.InvariantCulture);
                 }
                 else
                 {
-                    indent.Hanging = (-pf.TextIndentTwips.Value).ToString();
+                    indent.Hanging = (-pf.TextIndentTwips.Value).ToString(CultureInfo.InvariantCulture);
                 }
             }
         }
 
         if (pf.TextAlign != null)
         {
-            AddParagraphProperty(
-                props,
+            props.Justification =
                 new Justification
                 {
                     Val = pf.TextAlign.Value
-                });
+                };
         }
 
         if (pf.BackgroundColor != null)
         {
-            AddParagraphProperty(
-                props,
+            props.Shading =
                 new Shading
                 {
                     Val = ShadingPatternValues.Clear,
                     Fill = pf.BackgroundColor
-                });
+                };
         }
 
         if (pf.WritingMode != null)
         {
-            AddParagraphProperty(props, new BiDi());
-            AddParagraphProperty(
-                props,
+            props.BiDi = new();
+            props.TextDirection =
                 new TextDirection
                 {
                     Val = pf.WritingMode.Value
-                });
+                };
         }
 
         if (pf.BorderTop != null ||
@@ -1214,7 +1178,7 @@
         {
             var borders = new ParagraphBorders();
             BorderEmitter.AppendSides(borders, pf.BorderTop, pf.BorderLeft, pf.BorderBottom, pf.BorderRight, 1);
-            AddParagraphProperty(props, borders);
+            props.ParagraphBorders = borders;
         }
     }
 
@@ -1283,7 +1247,7 @@
         {
             var run = context.CurrentRuns[runsBefore];
             context.CurrentRuns.RemoveAt(runsBefore);
-            hyperlink.Append(run);
+            hyperlink.AppendChild(run);
         }
 
         context.CurrentRuns.Add(hyperlink);

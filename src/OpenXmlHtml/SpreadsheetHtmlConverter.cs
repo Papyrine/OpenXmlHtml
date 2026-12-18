@@ -106,15 +106,15 @@ public static class SpreadsheetHtmlConverter
 
             if (segment.Format.HasFormatting)
             {
-                run.Append(BuildSpreadsheetRunProperties(segment.Format));
+                run.AppendChild(BuildSpreadsheetRunProperties(segment.Format));
             }
 
-            run.Append(
+            run.AppendChild(
                 new SpreadsheetText(WXmlChars.Strip(text))
                 {
                     Space = SpaceProcessingModeValues.Preserve
                 });
-            inlineString.Append(run);
+            inlineString.AppendChild(run);
         }
 
         return inlineString;
@@ -181,7 +181,7 @@ public static class SpreadsheetHtmlConverter
             hyperlink.Tooltip = link.Title;
         }
 
-        hyperlinks.Append(hyperlink);
+        hyperlinks.AppendChild(hyperlink);
     }
 
     // CT_Worksheet fixes the order of its children, and hyperlinks comes well after sheetData: merged
@@ -295,16 +295,19 @@ public static class SpreadsheetHtmlConverter
         wrapped.Alignment.WrapText = true;
         wrapped.ApplyAlignment = true;
 
-        var wrappedXml = wrapped.OuterXml;
+        // Compared as elements rather than as OuterXml, which serialised every format in the sheet on
+        // every multi-line cell. The comparer stops at the first difference. The stylesheet belongs to
+        // the caller and can change between calls, so nothing is cached across them.
+        var comparer = OpenXmlElementComparers.Default;
         for (var index = 0; index < formats.Count; index++)
         {
-            if (formats[index].OuterXml == wrappedXml)
+            if (comparer.Equals(formats[index], wrapped))
             {
                 return (uint)index;
             }
         }
 
-        stylesheet.CellFormats.Append(wrapped);
+        stylesheet.CellFormats.AppendChild(wrapped);
         stylesheet.CellFormats.Count = (uint)formats.Count + 1;
         return (uint)formats.Count;
     }
@@ -317,27 +320,27 @@ public static class SpreadsheetHtmlConverter
         // is indistinguishable from unset here and emits nothing.
         if (format.Bold == true)
         {
-            props.Append(new SpreadsheetBold());
+            props.AppendChild(new SpreadsheetBold());
         }
 
         if (format.Italic == true)
         {
-            props.Append(new SpreadsheetItalic());
+            props.AppendChild(new SpreadsheetItalic());
         }
 
         if (format.UnderlineStyle != null)
         {
-            props.Append(new SpreadsheetUnderline());
+            props.AppendChild(new SpreadsheetUnderline());
         }
 
         if (format.Strikethrough)
         {
-            props.Append(new SpreadsheetStrike());
+            props.AppendChild(new SpreadsheetStrike());
         }
 
         if (format.Color != null)
         {
-            props.Append(
+            props.AppendChild(
                 new SpreadsheetColor
                 {
                     Rgb = string.Concat("FF", format.Color)
@@ -346,7 +349,7 @@ public static class SpreadsheetHtmlConverter
 
         if (format.FontSizePt != null)
         {
-            props.Append(
+            props.AppendChild(
                 new SpreadsheetFontSize
                 {
                     Val = format.FontSizePt.Value
@@ -355,7 +358,7 @@ public static class SpreadsheetHtmlConverter
 
         if (format.FontFamily != null)
         {
-            props.Append(
+            props.AppendChild(
                 new SpreadsheetRunFont
                 {
                     Val = format.FontFamily
@@ -364,7 +367,7 @@ public static class SpreadsheetHtmlConverter
 
         if (format.Superscript)
         {
-            props.Append(
+            props.AppendChild(
                 new DocumentFormat.OpenXml.Spreadsheet.VerticalTextAlignment
                 {
                     Val = VerticalAlignmentRunValues.Superscript
@@ -372,7 +375,7 @@ public static class SpreadsheetHtmlConverter
         }
         else if (format.Subscript)
         {
-            props.Append(
+            props.AppendChild(
                 new DocumentFormat.OpenXml.Spreadsheet.VerticalTextAlignment
                 {
                     Val = VerticalAlignmentRunValues.Subscript
