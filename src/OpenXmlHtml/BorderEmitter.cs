@@ -51,22 +51,22 @@ static class BorderEmitter
     {
         if (top != null && top.Style != BorderValues.None)
         {
-            container.Append(Side<TopBorder>(top, space));
+            container.AppendChild(Side<TopBorder>(top, space));
         }
 
         if (left != null && left.Style != BorderValues.None)
         {
-            container.Append(Side<LeftBorder>(left, space));
+            container.AppendChild(Side<LeftBorder>(left, space));
         }
 
         if (bottom != null && bottom.Style != BorderValues.None)
         {
-            container.Append(Side<BottomBorder>(bottom, space));
+            container.AppendChild(Side<BottomBorder>(bottom, space));
         }
 
         if (right != null && right.Style != BorderValues.None)
         {
-            container.Append(Side<RightBorder>(right, space));
+            container.AppendChild(Side<RightBorder>(right, space));
         }
     }
 }

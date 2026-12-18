@@ -573,7 +573,7 @@
 
         if (LastParagraph(elements) is { } last)
         {
-            last.Append(end);
+            last.AppendChild(end);
             return;
         }
 
@@ -616,7 +616,7 @@
 
         foreach (var marker in context.PendingBookmarks)
         {
-            paragraph.Append(marker);
+            paragraph.AppendChild(marker);
         }
 
         context.PendingBookmarks.Clear();
@@ -694,7 +694,7 @@
 
         if (format.HasFormatting)
         {
-            run.Append(WordHtmlConverter.BuildWordRunProperties(format));
+            run.AppendChild(WordHtmlConverter.BuildWordRunProperties(format));
         }
 
         // Every run that reaches the paragraph moves the fold state, not only the ones that came
@@ -725,7 +725,7 @@
     {
         if (value.IndexOfAny(tabOrNewline) < 0)
         {
-            run.Append(NewText(value));
+            run.AppendChild(NewText(value));
             return;
         }
 
@@ -740,16 +740,16 @@
 
             if (index > start)
             {
-                run.Append(NewText(value.Substring(start, index - start)));
+                run.AppendChild(NewText(value.Substring(start, index - start)));
             }
 
             if (value[index] == '\t')
             {
-                run.Append(new TabChar());
+                run.AppendChild(new TabChar());
             }
             else
             {
-                run.Append(new Break());
+                run.AppendChild(new Break());
             }
 
             start = index + 1;
@@ -757,7 +757,7 @@
 
         if (start < value.Length)
         {
-            run.Append(NewText(value.Substring(start)));
+            run.AppendChild(NewText(value.Substring(start)));
         }
     }
 
@@ -784,10 +784,10 @@
 
         if (format.HasFormatting)
         {
-            run.Append(WordHtmlConverter.BuildWordRunProperties(format));
+            run.AppendChild(WordHtmlConverter.BuildWordRunProperties(format));
         }
 
-        run.Append(new Break());
+        run.AppendChild(new Break());
         ctx.CurrentRuns.Add(run);
 
         // A browser drops whitespace straight after a <br>, so treat the break as a space for
@@ -1081,7 +1081,7 @@
             : props.ChildElements.FirstOrDefault(_ => Array.IndexOf(paragraphPropertyOrder, _.GetType()) > position);
         if (follower == null)
         {
-            props.Append(property);
+            props.AppendChild(property);
         }
         else
         {
@@ -1283,7 +1283,7 @@
         {
             var run = context.CurrentRuns[runsBefore];
             context.CurrentRuns.RemoveAt(runsBefore);
-            hyperlink.Append(run);
+            hyperlink.AppendChild(run);
         }
 
         context.CurrentRuns.Add(hyperlink);

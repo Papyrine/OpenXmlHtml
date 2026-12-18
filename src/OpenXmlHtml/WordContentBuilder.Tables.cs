@@ -76,14 +76,14 @@ static partial class WordContentBuilder
         if (styleId != null)
         {
             // tblStyle leads the tblPr sequence.
-            tblPr.Append(
+            tblPr.AppendChild(
                 new TableStyle
                 {
                     Val = styleId
                 });
         }
 
-        tblPr.Append(
+        tblPr.AppendChild(
             new TableWidth
             {
                 Width = "0",
@@ -93,7 +93,7 @@ static partial class WordContentBuilder
         // A table in a list item sits under the item's text, like the item's later paragraphs.
         if (ctx.ListItemIndent > 0)
         {
-            tblPr.Append(
+            tblPr.AppendChild(
                 new TableIndentation
                 {
                     Width = ctx.ListItemIndent,
@@ -103,7 +103,7 @@ static partial class WordContentBuilder
 
         if (styleId == null)
         {
-            tblPr.Append(BorderEmitter.BuildTableBorders(defaultBorder));
+            tblPr.AppendChild(BorderEmitter.BuildTableBorders(defaultBorder));
         }
         else
         {
@@ -111,7 +111,7 @@ static partial class WordContentBuilder
             // header, and says nothing about the rest: a first or last column is not a thing html
             // marks, and column banding has no way to be asked for. Row banding is on, because a
             // style that defines it defines it to be used.
-            tblPr.Append(
+            tblPr.AppendChild(
                 new TableLook
                 {
                     FirstRow = HasHeaderRow(rows),
@@ -145,7 +145,7 @@ static partial class WordContentBuilder
                 var parsed = ColorParser.Parse(tableBg);
                 if (parsed != null)
                 {
-                    tblPr.Append(
+                    tblPr.AppendChild(
                         new Shading
                         {
                             Val = ShadingPatternValues.Clear,
@@ -163,13 +163,13 @@ static partial class WordContentBuilder
             var twips = StyleParser.ParseLengthToTwips(cellPaddingAttr);
             if (twips != null)
             {
-                tblPr.Append(PaddingHelper.BuildMargin<TableCellMarginDefault>(twips, twips, twips, twips));
+                tblPr.AppendChild(PaddingHelper.BuildMargin<TableCellMarginDefault>(twips, twips, twips, twips));
             }
         }
 
         if (tableFormat.RightToLeft)
         {
-            tblPr.Append(new BiDiVisual());
+            tblPr.AppendChild(new BiDiVisual());
         }
 
         var columnWidths = GetColumnWidths(tableElement, rows, columnCount, ctx.Settings);
@@ -200,7 +200,7 @@ static partial class WordContentBuilder
         }
 
         NormaliseProperties(tblPr, tablePropertyOrder);
-        table.Append(tblPr);
+        table.AppendChild(tblPr);
 
         var grid = new TableGrid();
         for (var i = 0; i < columnCount; i++)
@@ -211,10 +211,10 @@ static partial class WordContentBuilder
                 gridCol.Width = w.ToString(CultureInfo.InvariantCulture);
             }
 
-            grid.Append(gridCol);
+            grid.AppendChild(gridCol);
         }
 
-        table.Append(grid);
+        table.AppendChild(grid);
 
         // Track rowspans: starting column index -> (remaining rows, colspan)
         var rowspanTracker = new Dictionary<int, (int Remaining, int Colspan)>();
@@ -254,7 +254,7 @@ static partial class WordContentBuilder
                 var rowProperties = new TableRowProperties();
                 if (rowHeight != null)
                 {
-                    rowProperties.Append(
+                    rowProperties.AppendChild(
                         new TableRowHeight
                         {
                             Val = (uint)rowHeight.Value,
@@ -264,10 +264,10 @@ static partial class WordContentBuilder
 
                 if (isHeaderRow)
                 {
-                    rowProperties.Append(new TableHeader());
+                    rowProperties.AppendChild(new TableHeader());
                 }
 
-                tableRow.Append(rowProperties);
+                tableRow.AppendChild(rowProperties);
             }
 
             var cells = GetCells(row);
@@ -282,15 +282,15 @@ static partial class WordContentBuilder
                     var contTcPr = new TableCellProperties();
                     if (spanInfo.Colspan > 1)
                     {
-                        contTcPr.Append(
+                        contTcPr.AppendChild(
                             new GridSpan
                             {
                                 Val = spanInfo.Colspan
                             });
                     }
 
-                    contTcPr.Append(new VerticalMerge());
-                    tableRow.Append(new TableCell(contTcPr, new Paragraph()));
+                    contTcPr.AppendChild(new VerticalMerge());
+                    tableRow.AppendChild(new TableCell(contTcPr, new Paragraph()));
 
                     if (spanInfo.Remaining <= 1)
                     {
@@ -307,7 +307,7 @@ static partial class WordContentBuilder
 
                 if (cellIndex >= cells.Count)
                 {
-                    tableRow.Append(new TableCell(new Paragraph()));
+                    tableRow.AppendChild(new TableCell(new Paragraph()));
                     colIndex++;
                     continue;
                 }
@@ -329,7 +329,7 @@ static partial class WordContentBuilder
                     }
                 }
 
-                tableRow.Append(BuildTableCell(cellElement, rowFormat, ctx, colspan, rowspan > 1, cellColWidth));
+                tableRow.AppendChild(BuildTableCell(cellElement, rowFormat, ctx, colspan, rowspan > 1, cellColWidth));
 
                 if (rowspan > 1)
                 {
@@ -339,7 +339,7 @@ static partial class WordContentBuilder
                 colIndex += colspan;
             }
 
-            table.Append(tableRow);
+            table.AppendChild(tableRow);
         }
 
         elements.Add(table);
@@ -355,7 +355,7 @@ static partial class WordContentBuilder
             cellProperties = new();
             if (colspan > 1)
             {
-                cellProperties.Append(
+                cellProperties.AppendChild(
                     new GridSpan
                     {
                         Val = colspan
@@ -364,7 +364,7 @@ static partial class WordContentBuilder
 
             if (isRowspanStart)
             {
-                cellProperties.Append(
+                cellProperties.AppendChild(
                     new VerticalMerge
                     {
                         Val = MergedCellValues.Restart
@@ -407,7 +407,7 @@ static partial class WordContentBuilder
             if (parsed != null)
             {
                 cellProperties ??= new();
-                cellProperties.Append(
+                cellProperties.AppendChild(
                     new Shading
                     {
                         Val = ShadingPatternValues.Clear,
@@ -429,7 +429,7 @@ static partial class WordContentBuilder
             if (width != null)
             {
                 cellProperties ??= new();
-                cellProperties.Append(
+                cellProperties.AppendChild(
                     new TableCellWidth
                     {
                         Width = width.Value.Value.ToString(CultureInfo.InvariantCulture),
@@ -442,7 +442,7 @@ static partial class WordContentBuilder
             cellProperties?.GetFirstChild<TableCellWidth>() == null)
         {
             cellProperties ??= new();
-            cellProperties.Append(
+            cellProperties.AppendChild(
                 new TableCellWidth
                 {
                     Width = colWidth.Value.ToString(CultureInfo.InvariantCulture),
@@ -453,7 +453,7 @@ static partial class WordContentBuilder
         if (cellProperties != null)
         {
             NormaliseProperties(cellProperties, cellPropertyOrder);
-            tc.Append(cellProperties);
+            tc.AppendChild(cellProperties);
         }
 
         var cellFormat = format;
@@ -493,19 +493,19 @@ static partial class WordContentBuilder
 
         if (cellElements.Count == 0)
         {
-            tc.Append(new Paragraph());
+            tc.AppendChild(new Paragraph());
         }
         else
         {
             foreach (var el in cellElements)
             {
-                tc.Append(el);
+                tc.AppendChild(el);
             }
 
             // OOXML requires every cell to end with a paragraph
             if (cellElements[^1] is not Paragraph)
             {
-                tc.Append(new Paragraph());
+                tc.AppendChild(new Paragraph());
             }
         }
 
@@ -531,7 +531,7 @@ static partial class WordContentBuilder
             var width = StyleParser.ParseWidth(cellWidth);
             if (width != null)
             {
-                tcPr.Append(
+                tcPr.AppendChild(
                     new TableCellWidth
                     {
                         Width = width.Value.Value.ToString(CultureInfo.InvariantCulture),
@@ -546,7 +546,7 @@ static partial class WordContentBuilder
             var parsed = ColorParser.Parse(bgColor);
             if (parsed != null)
             {
-                tcPr.Append(
+                tcPr.AppendChild(
                     new Shading
                     {
                         Val = ShadingPatternValues.Clear,
@@ -563,7 +563,7 @@ static partial class WordContentBuilder
                 : (TableVerticalAlignmentValues?)null;
             if (val != null)
             {
-                tcPr.Append(
+                tcPr.AppendChild(
                     new TableCellVerticalAlignment
                     {
                         Val = val.Value
@@ -576,7 +576,7 @@ static partial class WordContentBuilder
             var cellTextDir = TextDirection(cellWritingMode);
             if (cellTextDir != null)
             {
-                tcPr.Append(
+                tcPr.AppendChild(
                     new TextDirection
                     {
                         Val = cellTextDir.Value
@@ -586,7 +586,7 @@ static partial class WordContentBuilder
 
         if (PaddingHelper.TryParse(declarations) is { } cellPad)
         {
-            tcPr.Append(PaddingHelper.BuildMargin<TableCellMargin>(cellPad.Top, cellPad.Right, cellPad.Bottom, cellPad.Left));
+            tcPr.AppendChild(PaddingHelper.BuildMargin<TableCellMargin>(cellPad.Top, cellPad.Right, cellPad.Bottom, cellPad.Left));
         }
 
         BorderInfo? cellBorderAll = null;
@@ -607,7 +607,7 @@ static partial class WordContentBuilder
         {
             var cellBorders = new TableCellBorders();
             BorderEmitter.AppendSides(cellBorders, cbt, cbl, cbb, cbr, 0);
-            tcPr.Append(cellBorders);
+            tcPr.AppendChild(cellBorders);
         }
 
         return tcPr;
@@ -634,7 +634,7 @@ static partial class WordContentBuilder
     {
         if (PaddingHelper.TryParse(declarations) is { } pad)
         {
-            tblPr.Append(PaddingHelper.BuildMargin<TableCellMarginDefault>(pad.Top, pad.Right, pad.Bottom, pad.Left));
+            tblPr.AppendChild(PaddingHelper.BuildMargin<TableCellMarginDefault>(pad.Top, pad.Right, pad.Bottom, pad.Left));
         }
     }
 
@@ -1015,7 +1015,7 @@ static partial class WordContentBuilder
                 continue;
             }
 
-            properties.Append(child);
+            properties.AppendChild(child);
             previous = type;
         }
     }

@@ -58,7 +58,7 @@ static class PaddingHelper
         // The order below — top, left, bottom, right — is the schema sequence for both types.
         if (top != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new TopMargin
                 {
                     Width = top.Value.ToString(CultureInfo.InvariantCulture),
@@ -68,7 +68,7 @@ static class PaddingHelper
 
         if (left != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new LeftMargin
                 {
                     Width = left.Value.ToString(CultureInfo.InvariantCulture),
@@ -78,7 +78,7 @@ static class PaddingHelper
 
         if (bottom != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new BottomMargin
                 {
                     Width = bottom.Value.ToString(CultureInfo.InvariantCulture),
@@ -88,7 +88,7 @@ static class PaddingHelper
 
         if (right != null)
         {
-            margin.Append(
+            margin.AppendChild(
                 new RightMargin
                 {
                     Width = right.Value.ToString(CultureInfo.InvariantCulture),

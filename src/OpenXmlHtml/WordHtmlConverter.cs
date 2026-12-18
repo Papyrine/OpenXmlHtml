@@ -133,7 +133,7 @@ public static class WordHtmlConverter
 
             if (segment.Format.HasFormatting)
             {
-                run.Append(BuildWordRunProperties(segment.Format));
+                run.AppendChild(BuildWordRunProperties(segment.Format));
             }
 
             WordContentBuilder.AppendText(run, WordContentBuilder.ApplyTextTransform(text, segment.Format));
@@ -148,14 +148,14 @@ public static class WordHtmlConverter
                     currentRuns.Count > 0 &&
                     currentRuns[^1] is Hyperlink open)
                 {
-                    open.Append(run);
+                    open.AppendChild(run);
                     linkedLastSegment = true;
                     continue;
                 }
 
                 if (TryBuildHyperlink(url, main, out var hyperlink))
                 {
-                    hyperlink.Append(run);
+                    hyperlink.AppendChild(run);
                     currentRuns.Add(hyperlink);
                     openLinkUrl = url;
                     linkedLastSegment = true;
@@ -211,7 +211,7 @@ public static class WordHtmlConverter
     {
         foreach (var element in ToElements(html, main))
         {
-            body.Append(element);
+            body.AppendChild(element);
         }
     }
 
@@ -222,7 +222,7 @@ public static class WordHtmlConverter
     {
         foreach (var element in ToElements(html, main, settings))
         {
-            body.Append(element);
+            body.AppendChild(element);
         }
     }
 
@@ -307,7 +307,7 @@ public static class WordHtmlConverter
         var header = new Header();
         foreach (var element in WordContentBuilder.Build(html, main, null, headerPart))
         {
-            header.Append(element);
+            header.AppendChild(element);
         }
 
         headerPart.Header = header;
@@ -329,7 +329,7 @@ public static class WordHtmlConverter
         var header = new Header();
         foreach (var element in WordContentBuilder.Build(html, main, settings, headerPart))
         {
-            header.Append(element);
+            header.AppendChild(element);
         }
 
         headerPart.Header = header;
@@ -351,7 +351,7 @@ public static class WordHtmlConverter
         var footer = new Footer();
         foreach (var element in WordContentBuilder.Build(html, main, null, footerPart))
         {
-            footer.Append(element);
+            footer.AppendChild(element);
         }
 
         footerPart.Footer = footer;
@@ -373,7 +373,7 @@ public static class WordHtmlConverter
         var footer = new Footer();
         foreach (var element in WordContentBuilder.Build(html, main, settings, footerPart))
         {
-            footer.Append(element);
+            footer.AppendChild(element);
         }
 
         footerPart.Footer = footer;
@@ -453,7 +453,7 @@ public static class WordHtmlConverter
 
         if (layout?.ColumnCount is { } cc and > 1)
         {
-            sectionProps.Append(
+            sectionProps.AppendChild(
                 new Columns
                 {
                     ColumnCount = (short) cc,
@@ -461,7 +461,7 @@ public static class WordHtmlConverter
                 });
         }
 
-        body.Append(sectionProps);
+        body.AppendChild(sectionProps);
         return sectionProps;
     }
 
@@ -492,7 +492,7 @@ public static class WordHtmlConverter
 
         foreach (var run in runs)
         {
-            paragraph.Append(run);
+            paragraph.AppendChild(run);
         }
 
         return paragraph;
@@ -504,7 +504,7 @@ public static class WordHtmlConverter
 
         if (format.RunStyleId != null)
         {
-            props.Append(
+            props.AppendChild(
                 new RunStyle
                 {
                     Val = format.RunStyleId
@@ -516,7 +516,7 @@ public static class WordHtmlConverter
         // children produce schema-invalid runs that strict consumers reject.
         if (format.FontFamily != null)
         {
-            props.Append(
+            props.AppendChild(
                 new RunFonts
                 {
                     Ascii = format.FontFamily,
@@ -526,11 +526,11 @@ public static class WordHtmlConverter
 
         if (format.Bold == true)
         {
-            props.Append(new Bold());
+            props.AppendChild(new Bold());
         }
         else if (format.Bold == false)
         {
-            props.Append(new Bold
+            props.AppendChild(new Bold
             {
                 Val = false
             });
@@ -538,11 +538,11 @@ public static class WordHtmlConverter
 
         if (format.Italic == true)
         {
-            props.Append(new Italic());
+            props.AppendChild(new Italic());
         }
         else if (format.Italic == false)
         {
-            props.Append(new Italic
+            props.AppendChild(new Italic
             {
                 Val = false
             });
@@ -550,11 +550,11 @@ public static class WordHtmlConverter
 
         if (format.SmallCaps == true)
         {
-            props.Append(new SmallCaps());
+            props.AppendChild(new SmallCaps());
         }
         else if (format.SmallCaps == false)
         {
-            props.Append(new SmallCaps
+            props.AppendChild(new SmallCaps
             {
                 Val = false
             });
@@ -562,16 +562,16 @@ public static class WordHtmlConverter
 
         if (format.Strikethrough)
         {
-            props.Append(new Strike());
+            props.AppendChild(new Strike());
         }
 
         if (format.Shadow == true)
         {
-            props.Append(new Shadow());
+            props.AppendChild(new Shadow());
         }
         else if (format.Shadow == false)
         {
-            props.Append(
+            props.AppendChild(
                 new Shadow
                 {
                     Val = false
@@ -580,7 +580,7 @@ public static class WordHtmlConverter
 
         if (format.Color != null)
         {
-            props.Append(
+            props.AppendChild(
                 new Color
                 {
                     Val = format.Color
@@ -589,7 +589,7 @@ public static class WordHtmlConverter
 
         if (format.CharacterSpacingTwips != null)
         {
-            props.Append(
+            props.AppendChild(
                 new Spacing
                 {
                     Val = format.CharacterSpacingTwips.Value
@@ -598,7 +598,7 @@ public static class WordHtmlConverter
 
         if (format.CharacterScale != null)
         {
-            props.Append(
+            props.AppendChild(
                 new CharacterScale
                 {
                     Val = format.CharacterScale.Value
@@ -610,7 +610,7 @@ public static class WordHtmlConverter
             // Rounded, not truncated. A browser writes 10pt as 13.3333px, which is 19.99995
             // half-points: cut off, that is 9.5pt, and 16pt (21.3333px) came out as 15.5pt.
             var halfPoints = (int) Math.Round(format.FontSizePt.Value * 2, MidpointRounding.AwayFromZero);
-            props.Append(
+            props.AppendChild(
                 new FontSize
                 {
                     Val = halfPoints.ToString(CultureInfo.InvariantCulture)
@@ -628,13 +628,13 @@ public static class WordHtmlConverter
                 underline.Color = format.UnderlineColor;
             }
 
-            props.Append(underline);
+            props.AppendChild(underline);
         }
 
         if (format.Border != null &&
             format.Border.Style != BorderValues.None)
         {
-            props.Append(
+            props.AppendChild(
                 new Border
                 {
                     Val = format.Border.Style,
@@ -646,7 +646,7 @@ public static class WordHtmlConverter
 
         if (format.BackgroundColor != null)
         {
-            props.Append(
+            props.AppendChild(
                 new Shading
                 {
                     Val = ShadingPatternValues.Clear,
@@ -656,7 +656,7 @@ public static class WordHtmlConverter
 
         if (format.Superscript)
         {
-            props.Append(
+            props.AppendChild(
                 new VerticalTextAlignment
                 {
                     Val = VerticalPositionValues.Superscript
@@ -664,7 +664,7 @@ public static class WordHtmlConverter
         }
         else if (format.Subscript)
         {
-            props.Append(
+            props.AppendChild(
                 new VerticalTextAlignment
                 {
                     Val = VerticalPositionValues.Subscript
@@ -673,7 +673,7 @@ public static class WordHtmlConverter
 
         if (format.RightToLeft)
         {
-            props.Append(new RightToLeftText());
+            props.AppendChild(new RightToLeftText());
         }
 
         return props;
@@ -809,7 +809,7 @@ public static class WordHtmlConverter
             drawingId);
 
         var run = new Run();
-        run.Append(drawing);
+        run.AppendChild(drawing);
         return run;
     }
 
@@ -834,15 +834,15 @@ public static class WordHtmlConverter
         svgBlipElement.SetAttribute(new("r", "embed", "http://schemas.openxmlformats.org/officeDocument/2006/relationships", svgRelId));
         var ext = new OpenXmlUnknownElement("a", "ext", "http://schemas.openxmlformats.org/drawingml/2006/main");
         ext.SetAttribute(new("", "uri", "", "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"));
-        ext.Append(svgBlipElement);
+        ext.AppendChild(svgBlipElement);
         var extList = new OpenXmlUnknownElement("a", "extLst", "http://schemas.openxmlformats.org/drawingml/2006/main");
-        extList.Append(ext);
-        blip.Append(extList);
+        extList.AppendChild(ext);
+        blip.AppendChild(extList);
 
         var drawing = BuildImageDrawing(blip, widthEmu, heightEmu, image.Float, drawingId);
 
         var run = new Run();
-        run.Append(drawing);
+        run.AppendChild(drawing);
         return run;
     }
 
