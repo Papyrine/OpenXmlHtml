@@ -57,11 +57,11 @@ Rich Blockquote
 Important: This blockquote contains formatting, links, and code.
 • Bullet inside blockquote
 • Another bullet
-Preformatted With Formatting
     },
     {
       Number: 3,
       Text:
+Preformatted With Formatting
 Line 1: plain Line 2: bold in pre Line 3: colored in pre
 Bold and italic in heading
 Link inside heading
@@ -79,14 +79,14 @@ Nested Table With Formatting
 Bold italic Red link
 Complex Link Content
 Bold, italic, and code in one link
-    },
-    {
-      Number: 4,
-      Text:
 Large green link text
 Quotation Combos
 She said “hello world” emphatically.
 Bold with “quoted” text
+    },
+    {
+      Number: 4,
+      Text:
 Figure With Rich Caption
 Figure 1: A chart showing growth over time
 Section A
