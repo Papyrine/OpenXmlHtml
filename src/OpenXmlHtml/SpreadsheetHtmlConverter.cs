@@ -298,10 +298,9 @@ public static class SpreadsheetHtmlConverter
         // Compared as elements rather than as OuterXml, which serialised every format in the sheet on
         // every multi-line cell. The comparer stops at the first difference. The stylesheet belongs to
         // the caller and can change between calls, so nothing is cached across them.
-        var comparer = OpenXmlElementComparers.Default;
         for (var index = 0; index < formats.Count; index++)
         {
-            if (comparer.Equals(formats[index], wrapped))
+            if (SameFormat(formats[index], wrapped))
             {
                 return (uint)index;
             }
@@ -311,6 +310,33 @@ public static class SpreadsheetHtmlConverter
         stylesheet.CellFormats.Count = (uint)formats.Count + 1;
         return (uint)formats.Count;
     }
+
+    // A prefix says nothing about a format, and the wrapped format is not in the stylesheet yet.
+    static IEqualityComparer<OpenXmlElement> formatComparer =
+        OpenXmlElementComparers.Create(new() { SkipPrefixComparison = true });
+
+    // DocumentFormat.OpenXml 3.5.1's comparer throws for an attribute value that does not parse, and
+    // takes unknown elements (an extension list's contents can be) as equal whatever their name or
+    // text (dotnet/Open-XML-SDK#2179), so those are compared by markup instead.
+    static bool SameFormat(CellFormat first, CellFormat second)
+    {
+        if (HasUnknown(first) || HasUnknown(second))
+        {
+            return first.OuterXml == second.OuterXml;
+        }
+
+        try
+        {
+            return formatComparer.Equals(first, second);
+        }
+        catch (Exception exception) when (exception is FormatException or OverflowException)
+        {
+            return first.OuterXml == second.OuterXml;
+        }
+    }
+
+    static bool HasUnknown(OpenXmlElement element) =>
+        element.Descendants<OpenXmlUnknownElement>().Any();
 
     static SpreadsheetRunProperties BuildSpreadsheetRunProperties(in FormatState format)
     {
