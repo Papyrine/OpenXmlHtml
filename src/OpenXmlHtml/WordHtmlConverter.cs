@@ -552,10 +552,11 @@ public static class WordHtmlConverter
         }
         else if (format.Italic == false)
         {
-            props.AppendChild(new Italic
-            {
-                Val = false
-            });
+            props.AppendChild(
+                new Italic
+                {
+                    Val = false
+                });
         }
 
         if (format.SmallCaps == true)
@@ -564,10 +565,11 @@ public static class WordHtmlConverter
         }
         else if (format.SmallCaps == false)
         {
-            props.AppendChild(new SmallCaps
-            {
-                Val = false
-            });
+            props.AppendChild(
+                new SmallCaps
+                {
+                    Val = false
+                });
         }
 
         if (format.Strikethrough)
@@ -800,8 +802,8 @@ public static class WordHtmlConverter
         var relationshipId = StoreImage(part, contentType, image.Bytes, imageIndex, $"rImage{imageIndex}", stored, out var drawingId);
 
         var (widthPx, heightPx) = ImageSize.Resolve(image);
-        var widthEmu = (long)widthPx * 9525;
-        var heightEmu = (long)heightPx * 9525;
+        var widthEmu = (long) widthPx * 9525;
+        var heightEmu = (long) heightPx * 9525;
 
         var drawing = BuildImageDrawing(
             new()
@@ -827,8 +829,8 @@ public static class WordHtmlConverter
         // Add SVG image part
         var svgRelId = StoreImage(part, "image/svg+xml", image.Bytes, imageIndex, $"rImage{imageIndex}s", stored, out var drawingId, 0x60000000u);
 
-        var widthEmu = (long)(image.WidthPx ?? 100) * 9525;
-        var heightEmu = (long)(image.HeightPx ?? 100) * 9525;
+        var widthEmu = (long) (image.WidthPx ?? 100) * 9525;
+        var heightEmu = (long) (image.HeightPx ?? 100) * 9525;
 
         // Blip references PNG fallback, with SVG extension for Word 2016+
         var blip = new A.Blip(
