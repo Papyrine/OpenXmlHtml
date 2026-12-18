@@ -1,6 +1,27 @@
 public class WordHeaderFooterTests
 {
     [Test]
+    public async Task AppendAfterHeaderKeepsSectionPropertiesLast()
+    {
+        using var stream = new MemoryStream();
+        using var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document);
+        var main = document.AddMainDocumentPart();
+        var body = new Body();
+        main.Document = new(body);
+
+        WordHtmlConverter.AppendHtml(body, "<p>First</p>", main);
+        WordHtmlConverter.SetHeader(main, "<p>Page Header</p>");
+        WordHtmlConverter.AppendHtml(body, "<p>Second</p>", main);
+        WordHtmlConverter.SetFooter(main, "<p>Page Footer</p>");
+
+        // The body-level sectPr must be the body's last child (CT_Body), and there must be only one.
+        await Assert.That(body.LastChild).IsTypeOf<SectionProperties>();
+        await Assert.That(body.Elements<SectionProperties>().Count()).IsEqualTo(1);
+        await Assert.That(body.Elements<Paragraph>().Select(_ => _.InnerText).ToList())
+            .IsEquivalentTo(["First", "Second"]);
+    }
+
+    [Test]
     public Task SimpleHeader()
     {
         using var stream = new MemoryStream();

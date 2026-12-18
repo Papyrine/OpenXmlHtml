@@ -207,22 +207,32 @@ public static class WordHtmlConverter
     /// <summary>
     /// Appends HTML content to a Word document body, embedding images into the given MainDocumentPart.
     /// </summary>
-    public static void AppendHtml(Body body, string html, MainDocumentPart? main)
-    {
-        foreach (var element in ToElements(html, main))
-        {
-            body.Append(element);
-        }
-    }
+    public static void AppendHtml(Body body, string html, MainDocumentPart? main) =>
+        AppendToBody(body, ToElements(html, main));
 
     /// <summary>
     /// Appends HTML content to a Word document body, with settings controlling remote image resolution.
     /// </summary>
-    public static void AppendHtml(Body body, string html, MainDocumentPart? main, HtmlConvertSettings settings)
+    public static void AppendHtml(Body body, string html, MainDocumentPart? main, HtmlConvertSettings settings) =>
+        AppendToBody(body, ToElements(html, main, settings));
+
+    // The body-level sectPr must stay the body's last child (CT_Body). Once SetHeader/SetFooter
+    // (or the caller) has added one, appended content goes in front of it rather than after it.
+    static void AppendToBody(Body body, List<OpenXmlElement> elements)
     {
-        foreach (var element in ToElements(html, main, settings))
+        if (body.LastChild is SectionProperties sectionProperties)
         {
-            body.Append(element);
+            foreach (var element in elements)
+            {
+                sectionProperties.InsertBeforeSelf(element);
+            }
+
+            return;
+        }
+
+        foreach (var element in elements)
+        {
+            body.AppendChild(element);
         }
     }
 
