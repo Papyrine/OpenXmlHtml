@@ -385,6 +385,46 @@ public class SpreadsheetIntegrationTests
         await Assert.That(formats.Count).IsEqualTo(5);
     }
 
+    // DocumentFormat.OpenXml 3.5.1's comparer threw for a format whose attribute value does not parse,
+    // so a cell already in such a format could not be given multi-line html.
+    [Test]
+    public async Task WrapTextAcceptsAFormatWhoseValueDoesNotParse()
+    {
+        using var stream = new MemoryStream();
+        using var document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
+        var workbookPart = document.AddWorkbookPart();
+        workbookPart.Workbook = new();
+        var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+        var cell = new SpreadsheetCell
+        {
+            CellReference = "A1",
+            StyleIndex = 1
+        };
+        worksheetPart.Worksheet = new(new SheetData(new Row(cell)));
+
+        var malformed = new CellFormat(
+            new Alignment
+            {
+                WrapText = true
+            })
+        {
+            ApplyAlignment = true
+        };
+        malformed.SetAttribute(new("numFmtId", "", "abc"));
+
+        var stylesPart = workbookPart.AddNewPart<WorkbookStylesPart>();
+        stylesPart.Stylesheet = new(
+            new DocumentFormat.OpenXml.Spreadsheet.Fonts(new DocumentFormat.OpenXml.Spreadsheet.Font()),
+            new Fills(new Fill()),
+            new Borders(new DocumentFormat.OpenXml.Spreadsheet.Border()),
+            new CellFormats(new CellFormat(), malformed));
+
+        SpreadsheetHtmlConverter.SetCellHtml(cell, "one<br>two", worksheetPart);
+
+        await Assert.That(cell.StyleIndex!.Value).IsEqualTo(1u);
+        await Assert.That(stylesPart.Stylesheet.CellFormats!.Elements<CellFormat>().Count()).IsEqualTo(2);
+    }
+
     // hyperlinks was inserted straight after sheetData, ahead of the merged cells and everything
     // else the schema puts between the two. Excel reports a sheet ordered like that as damaged.
     [Test]
