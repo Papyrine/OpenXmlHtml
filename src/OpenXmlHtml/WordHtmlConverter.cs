@@ -1,4 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Features;
+using DocumentFormat.OpenXml.Office2019.Drawing.SVG;
 using A = DocumentFormat.OpenXml.Drawing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
 using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
@@ -822,18 +823,19 @@ public static class WordHtmlConverter
         var heightEmu = (long)(image.HeightPx ?? 100) * 9525;
 
         // Blip references PNG fallback, with SVG extension for Word 2016+
-        var blip = new A.Blip
+        var blip = new A.Blip(
+            new A.BlipExtensionList(
+                new A.BlipExtension(
+                    new SVGBlip
+                    {
+                        Embed = svgRelId
+                    })
+                {
+                    Uri = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
+                }))
         {
             Embed = pngRelId
         };
-        var svgBlipElement = new OpenXmlUnknownElement("asvg", "svgBlip", "http://schemas.microsoft.com/office/drawing/2016/SVG/main");
-        svgBlipElement.SetAttribute(new("r", "embed", "http://schemas.openxmlformats.org/officeDocument/2006/relationships", svgRelId));
-        var ext = new OpenXmlUnknownElement("a", "ext", "http://schemas.openxmlformats.org/drawingml/2006/main");
-        ext.SetAttribute(new("", "uri", "", "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"));
-        ext.AppendChild(svgBlipElement);
-        var extList = new OpenXmlUnknownElement("a", "extLst", "http://schemas.openxmlformats.org/drawingml/2006/main");
-        extList.AppendChild(ext);
-        blip.AppendChild(extList);
 
         var drawing = BuildImageDrawing(blip, widthEmu, heightEmu, image.Float, drawingId);
 
