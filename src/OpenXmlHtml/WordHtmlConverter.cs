@@ -483,7 +483,7 @@ public static class WordHtmlConverter
             paragraph.ParagraphProperties = new(
                 new Indentation
                 {
-                    Left = (listDepth * 240).ToString()
+                    Left = (listDepth * 240).ToString(CultureInfo.InvariantCulture)
                 });
         }
 
@@ -610,7 +610,7 @@ public static class WordHtmlConverter
             props.Append(
                 new FontSize
                 {
-                    Val = halfPoints.ToString()
+                    Val = halfPoints.ToString(CultureInfo.InvariantCulture)
                 });
         }
 

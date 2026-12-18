@@ -61,7 +61,7 @@ static class PaddingHelper
             margin.Append(
                 new TopMargin
                 {
-                    Width = top.Value.ToString(),
+                    Width = top.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
@@ -71,7 +71,7 @@ static class PaddingHelper
             margin.Append(
                 new LeftMargin
                 {
-                    Width = left.Value.ToString(),
+                    Width = left.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
@@ -81,7 +81,7 @@ static class PaddingHelper
             margin.Append(
                 new BottomMargin
                 {
-                    Width = bottom.Value.ToString(),
+                    Width = bottom.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
@@ -91,7 +91,7 @@ static class PaddingHelper
             margin.Append(
                 new RightMargin
                 {
-                    Width = right.Value.ToString(),
+                    Width = right.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }

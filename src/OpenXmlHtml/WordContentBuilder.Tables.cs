@@ -42,7 +42,7 @@ static partial class WordContentBuilder
 
         var borderAttr = tableElement.GetAttribute("border");
         if (borderAttr != null &&
-            int.TryParse(borderAttr, out var borderPx))
+            int.TryParse(borderAttr, NumberStyles.Integer, CultureInfo.InvariantCulture, out var borderPx))
         {
             if (borderPx == 0)
             {
@@ -133,7 +133,7 @@ static partial class WordContentBuilder
                 {
                     tblPr.TableWidth = new()
                     {
-                        Width = width.Value.ToString(),
+                        Width = width.Value.ToString(CultureInfo.InvariantCulture),
                         Type = ToWidthUnit(width.Unit)
                     };
                 }
@@ -208,7 +208,7 @@ static partial class WordContentBuilder
             var gridCol = new GridColumn();
             if (columnWidths[i] is { } w)
             {
-                gridCol.Width = w.ToString();
+                gridCol.Width = w.ToString(CultureInfo.InvariantCulture);
             }
 
             grid.Append(gridCol);
@@ -432,7 +432,7 @@ static partial class WordContentBuilder
                 cellProperties.Append(
                     new TableCellWidth
                     {
-                        Width = width.Value.Value.ToString(),
+                        Width = width.Value.Value.ToString(CultureInfo.InvariantCulture),
                         Type = ToWidthUnit(width.Value.Unit)
                     });
             }
@@ -445,7 +445,7 @@ static partial class WordContentBuilder
             cellProperties.Append(
                 new TableCellWidth
                 {
-                    Width = colWidth.Value.ToString(),
+                    Width = colWidth.Value.ToString(CultureInfo.InvariantCulture),
                     Type = TableWidthUnitValues.Dxa
                 });
         }
@@ -534,7 +534,7 @@ static partial class WordContentBuilder
                 tcPr.Append(
                     new TableCellWidth
                     {
-                        Width = width.Value.Value.ToString(),
+                        Width = width.Value.Value.ToString(CultureInfo.InvariantCulture),
                         Type = ToWidthUnit(width.Value.Unit)
                     });
             }
@@ -948,7 +948,7 @@ static partial class WordContentBuilder
     static int ParseSpan(IElement element, string attribute, int max)
     {
         var value = element.GetAttribute(attribute);
-        if (value != null && int.TryParse(value, out var result) && result > 1)
+        if (value != null && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result) && result > 1)
         {
             return Math.Min(result, max);
         }

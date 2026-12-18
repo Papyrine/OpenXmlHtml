@@ -517,7 +517,7 @@
         context.BookmarkId++;
         return new()
         {
-            Id = context.BookmarkId.ToString(),
+            Id = context.BookmarkId.ToString(CultureInfo.InvariantCulture),
             Name = name
         };
     }
@@ -1101,12 +1101,12 @@
         }
 
         if (indent.Left?.Value is { } own &&
-            int.TryParse(own, out var ownTwips))
+            int.TryParse(own, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ownTwips))
         {
             twips += ownTwips;
         }
 
-        indent.Left = twips.ToString();
+        indent.Left = twips.ToString(CultureInfo.InvariantCulture);
     }
 
     static void ApplyParagraphFormat(ParagraphProperties props, ParagraphFormatState pf)
@@ -1119,22 +1119,22 @@
             var spacing = new SpacingBetweenLines();
             if (pf.MarginTopTwips != null)
             {
-                spacing.Before = StyleParser.ClampUnsignedTwips(pf.MarginTopTwips.Value).ToString();
+                spacing.Before = StyleParser.ClampUnsignedTwips(pf.MarginTopTwips.Value).ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.MarginBottomTwips != null)
             {
-                spacing.After = StyleParser.ClampUnsignedTwips(pf.MarginBottomTwips.Value).ToString();
+                spacing.After = StyleParser.ClampUnsignedTwips(pf.MarginBottomTwips.Value).ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.LineHeightMultiple != null)
             {
-                spacing.Line = ((int)(pf.LineHeightMultiple.Value * 240)).ToString();
+                spacing.Line = ((int)(pf.LineHeightMultiple.Value * 240)).ToString(CultureInfo.InvariantCulture);
                 spacing.LineRule = LineSpacingRuleValues.Auto;
             }
             else if (pf.LineHeightTwips != null)
             {
-                spacing.Line = pf.LineHeightTwips.Value.ToString();
+                spacing.Line = pf.LineHeightTwips.Value.ToString(CultureInfo.InvariantCulture);
                 spacing.LineRule = LineSpacingRuleValues.Exact;
             }
 
@@ -1154,23 +1154,23 @@
 
             if (pf.MarginLeftTwips != null)
             {
-                indent.Left = pf.MarginLeftTwips.Value.ToString();
+                indent.Left = pf.MarginLeftTwips.Value.ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.MarginRightTwips != null)
             {
-                indent.Right = pf.MarginRightTwips.Value.ToString();
+                indent.Right = pf.MarginRightTwips.Value.ToString(CultureInfo.InvariantCulture);
             }
 
             if (pf.TextIndentTwips != null)
             {
                 if (pf.TextIndentTwips.Value >= 0)
                 {
-                    indent.FirstLine = pf.TextIndentTwips.Value.ToString();
+                    indent.FirstLine = pf.TextIndentTwips.Value.ToString(CultureInfo.InvariantCulture);
                 }
                 else
                 {
-                    indent.Hanging = (-pf.TextIndentTwips.Value).ToString();
+                    indent.Hanging = (-pf.TextIndentTwips.Value).ToString(CultureInfo.InvariantCulture);
                 }
             }
         }

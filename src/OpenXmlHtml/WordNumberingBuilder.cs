@@ -4,7 +4,7 @@ static class WordNumberingBuilder
 
     // Where the text of an item at this level starts, which is where its later paragraphs go.
     internal static int LevelIndent(int level) =>
-        int.Parse(levelIndents[level]);
+        int.Parse(levelIndents[level], CultureInfo.InvariantCulture);
 
     internal static NumberingDefinitionsPart EnsureNumberingPart(MainDocumentPart main)
     {

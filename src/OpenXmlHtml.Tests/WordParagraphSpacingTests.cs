@@ -155,6 +155,38 @@ public class WordParagraphSpacingTests
         await Assert.That(paragraph.Descendants<SpacingBetweenLines>().Count()).IsEqualTo(0);
     }
 
+    // A measure is written and read in the invariant culture. Under ICU, sv-SE (and others) write a
+    // negative number with U+2212, which Word rejects, and a list item's own margin was read back the same way.
+    [Test]
+    public async Task NegativeMarginIsCultureInvariant()
+    {
+        var culture = (CultureInfo)CultureInfo.GetCultureInfo("sv-SE").Clone();
+        culture.NumberFormat.NegativeSign = "\u2212";
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = culture;
+        List<string?> indents;
+        try
+        {
+            using var stream = new MemoryStream();
+            using var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document);
+            var main = document.AddMainDocumentPart();
+            main.Document = new(new Body());
+            WordHtmlConverter.AppendHtml(
+                main.Document.Body!,
+                """<p style="margin-left: -20pt">a</p><ol><li><p>b</p><p style="margin-left: -10px">c</p></li></ol>""",
+                main);
+            indents = main.Document.Body!.Elements<Paragraph>()
+                .Select(_ => _.ParagraphProperties?.Indentation?.Left?.Value)
+                .ToList();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+
+        await Assert.That(indents).IsEquivalentTo(["-400", null, "330"], CollectionOrdering.Matching);
+    }
+
     static string? Alignment(OpenXmlElement paragraph)
     {
         var justification = paragraph.Descendants<Justification>().SingleOrDefault();
