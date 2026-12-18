@@ -295,10 +295,13 @@ public static class SpreadsheetHtmlConverter
         wrapped.Alignment.WrapText = true;
         wrapped.ApplyAlignment = true;
 
-        var wrappedXml = wrapped.OuterXml;
+        // Compared as elements rather than as OuterXml, which serialised every format in the sheet on
+        // every multi-line cell. The comparer stops at the first difference. The stylesheet belongs to
+        // the caller and can change between calls, so nothing is cached across them.
+        var comparer = OpenXmlElementComparers.Default;
         for (var index = 0; index < formats.Count; index++)
         {
-            if (formats[index].OuterXml == wrappedXml)
+            if (comparer.Equals(formats[index], wrapped))
             {
                 return (uint)index;
             }
