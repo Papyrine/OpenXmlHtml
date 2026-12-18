@@ -1,4 +1,5 @@
-﻿using A = DocumentFormat.OpenXml.Drawing;
+﻿using DocumentFormat.OpenXml.Features;
+using A = DocumentFormat.OpenXml.Drawing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
 using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 
@@ -764,23 +765,18 @@ public static class WordHtmlConverter
     }
 
     // The sdk names a part from its content type, and has no name for webp: it would be stored as
-    // image.bin. Given the extension as well, it is image.webp. That overload lives on each of the
-    // parts an image can belong to rather than on their base.
+    // image.bin. Registering the extension on the package's map makes it image.webp, for whatever
+    // part holds the image. Register overwrites, so doing it on each webp is harmless.
     static ImagePart AddImagePart(OpenXmlPart part, string contentType, string relationshipId)
     {
-        if (contentType != ImageFormat.Webp)
+        if (contentType == ImageFormat.Webp)
         {
-            return part.AddNewPart<ImagePart>(contentType, relationshipId);
+            part.OpenXmlPackage.Features
+                .GetRequired<IPartExtensionFeature>()
+                .Register(ImageFormat.Webp, ".webp");
         }
 
-        var webp = new PartTypeInfo(ImageFormat.Webp, ".webp");
-        return part switch
-        {
-            MainDocumentPart main => main.AddImagePart(webp, relationshipId),
-            HeaderPart header => header.AddImagePart(webp, relationshipId),
-            FooterPart footer => footer.AddImagePart(webp, relationshipId),
-            _ => part.AddNewPart<ImagePart>(contentType, relationshipId)
-        };
+        return part.AddNewPart<ImagePart>(contentType, relationshipId);
     }
 
     internal static Run BuildImageRun(OpenXmlPart part, ImageData image, int imageIndex, Dictionary<string, StoredImage> stored)
