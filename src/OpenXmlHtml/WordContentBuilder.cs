@@ -937,7 +937,7 @@
                 Val = "ListParagraph"
             };
             paragraph.ParagraphProperties.NumberingProperties =
-                new NumberingProperties(
+                new(
                     new NumberingLevelReference
                     {
                         Val = context.ListIlvl ?? 0
@@ -951,7 +951,7 @@
             if (context.ListInside)
             {
                 paragraph.ParagraphProperties.Indentation =
-                    new Indentation
+                    new()
                     {
                         Hanging = "0"
                     };
@@ -1145,7 +1145,7 @@
         if (pf.TextAlign != null)
         {
             props.Justification =
-                new Justification
+                new()
                 {
                     Val = pf.TextAlign.Value
                 };
@@ -1154,7 +1154,7 @@
         if (pf.BackgroundColor != null)
         {
             props.Shading =
-                new Shading
+                new()
                 {
                     Val = ShadingPatternValues.Clear,
                     Fill = pf.BackgroundColor
@@ -1165,7 +1165,7 @@
         {
             props.BiDi = new();
             props.TextDirection =
-                new TextDirection
+                new()
                 {
                     Val = pf.WritingMode.Value
                 };
