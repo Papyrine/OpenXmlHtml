@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net48;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <!-- This project imports DocumentFormat.OpenXml.Wordprocessing globally, which owns the same
          names OpenXmlKit.Word does. Alias mode keeps OpenXmlKit's bare names out of scope and
          supplies W-prefixed ones instead, so both are reachable without either shadowing. -->
@@ -13,8 +13,5 @@
     <PackageReference Include="System.Memory" />
     <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
     <PackageReference Include="SponsorCheck" PrivateAssets="all" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
-    <Reference Include="System.Net.Http" />
   </ItemGroup>
 </Project>
