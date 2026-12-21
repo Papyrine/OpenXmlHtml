@@ -2,11 +2,41 @@ public class SpreadsheetBlockTests
 {
     [Test]
     public Task Paragraphs() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("<p>first paragraph</p><p>second paragraph</p>"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("<p>first paragraph</p><p>second paragraph</p>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">first paragraph</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">second paragraph</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task Divs() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("<div>first div</div><div>second div</div>"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("<div>first div</div><div>second div</div>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">first div</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">second div</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task Headings() =>
@@ -47,5 +77,23 @@ public class SpreadsheetBlockTests
 
     [Test]
     public Task DefinitionList() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("<dl><dt>Term</dt><dd>Definition</dd></dl>"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("<dl><dt>Term</dt><dd>Definition</dd></dl>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:rPr>
+                      <x:b />
+                    </x:rPr>
+                    <x:t xml:space="preserve">Term</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">Definition</x:t>
+                  </x:r>
+                </x:is>
+                """);
 }

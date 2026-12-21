@@ -119,15 +119,60 @@ public class WordBasicTests
 
     [Test]
     public Task Superscript() =>
-        Verify(WordHtmlConverter.ToParagraphs("x<sup>2</sup>"));
+        Verify(WordHtmlConverter.ToParagraphs("x<sup>2</sup>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">x</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:vertAlign w:val="superscript" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">2</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task Subscript() =>
-        Verify(WordHtmlConverter.ToParagraphs("H<sub>2</sub>O"));
+        Verify(WordHtmlConverter.ToParagraphs("H<sub>2</sub>O"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">H</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:vertAlign w:val="subscript" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">2</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve">O</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task LineBreak() =>
-        Verify(WordHtmlConverter.ToParagraphs("line one<br>line two"));
+        Verify(WordHtmlConverter.ToParagraphs("line one<br>line two"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">line one</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:br />
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve">line two</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task WordBreakOpportunity() =>

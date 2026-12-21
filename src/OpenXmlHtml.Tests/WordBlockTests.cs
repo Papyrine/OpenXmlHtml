@@ -70,15 +70,61 @@ public class WordBlockTests
 
     [Test]
     public Task HorizontalRule() =>
-        Verify(WordHtmlConverter.ToParagraphs("above<hr>below"));
+        Verify(WordHtmlConverter.ToParagraphs("above<hr>below"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">above</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">———</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">below</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task EmptyParagraph() =>
-        Verify(WordHtmlConverter.ToElements("<p>first</p><p></p><p>second</p>"));
+        Verify(WordHtmlConverter.ToElements("<p>first</p><p></p><p>second</p>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">first</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" />
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">second</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task EmptyDiv() =>
-        Verify(WordHtmlConverter.ToElements("<div>first</div><div></div><div>second</div>"));
+        Verify(WordHtmlConverter.ToElements("<div>first</div><div></div><div>second</div>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">first</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" />
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">second</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task EmptyHeading() =>
@@ -169,17 +215,65 @@ public class WordBlockTests
     [Test]
     public Task PageBreakBefore() =>
         Verify(WordHtmlConverter.ToElements(
-            """<p>Page one</p><p style="page-break-before: always">Page two</p>"""));
+            """<p>Page one</p><p style="page-break-before: always">Page two</p>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">Page one</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:pPr>
+                    <w:pageBreakBefore />
+                  </w:pPr>
+                  <w:r>
+                    <w:t xml:space="preserve">Page two</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task PageBreakAfter() =>
         Verify(WordHtmlConverter.ToElements(
-            """<p style="page-break-after: always">Page one</p><p>Page two</p>"""));
+            """<p style="page-break-after: always">Page one</p><p>Page two</p>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">Page one</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:pPr>
+                    <w:pageBreakBefore />
+                  </w:pPr>
+                  <w:r>
+                    <w:t xml:space="preserve">Page two</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task PageBreakOnDiv() =>
         Verify(WordHtmlConverter.ToElements(
-            """<div>First section</div><div style="page-break-before: always">Second section</div>"""));
+            """<div>First section</div><div style="page-break-before: always">Second section</div>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">First section</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:pPr>
+                    <w:pageBreakBefore />
+                  </w:pPr>
+                  <w:r>
+                    <w:t xml:space="preserve">Second section</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     // <pre>, <li> and a cited <blockquote> each returned ahead of the ordinary block handling, so
     // none of what a block is given there reached them.

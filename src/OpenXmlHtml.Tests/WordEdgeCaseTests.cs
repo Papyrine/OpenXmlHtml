@@ -4,7 +4,25 @@ public class WordEdgeCaseTests
 {
     [Test]
     public Task UnclosedTags() =>
-        Verify(WordHtmlConverter.ToParagraphs("<b>bold <i>italic"));
+        Verify(WordHtmlConverter.ToParagraphs("<b>bold <i>italic"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                    </w:rPr>
+                    <w:t xml:space="preserve">bold </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                      <w:i />
+                    </w:rPr>
+                    <w:t xml:space="preserve">italic</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task ConsecutiveBreaks() =>
@@ -12,7 +30,21 @@ public class WordEdgeCaseTests
 
     [Test]
     public Task LineBreakInElements() =>
-        Verify(WordHtmlConverter.ToElements("<p>a<br>b</p>"));
+        Verify(WordHtmlConverter.ToElements("<p>a<br>b</p>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">a</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:br />
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve">b</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task LineBreakInListItem() =>
@@ -20,7 +52,25 @@ public class WordEdgeCaseTests
 
     [Test]
     public Task HorizontalRuleStillBreaksParagraph() =>
-        Verify(WordHtmlConverter.ToParagraphs("one<hr>two"));
+        Verify(WordHtmlConverter.ToParagraphs("one<hr>two"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">one</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">———</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">two</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
 
     [Test]
@@ -59,11 +109,39 @@ public class WordEdgeCaseTests
     // point is that they now agree.
     [Test]
     public Task SpaceAfterBreakIsDroppedInSegments() =>
-        Verify(WordHtmlConverter.ToParagraphs("<p>a<br> b</p>"));
+        Verify(WordHtmlConverter.ToParagraphs("<p>a<br> b</p>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">a</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:br />
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve">b</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task SpaceAfterBreakIsDroppedInElements() =>
-        Verify(WordHtmlConverter.ToElements("<p>a<br> b</p>"));
+        Verify(WordHtmlConverter.ToElements("<p>a<br> b</p>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">a</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:br />
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve">b</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task SpecialCharacters() =>
@@ -91,7 +169,21 @@ public class WordEdgeCaseTests
 
     [Test]
     public Task ImageAlt() =>
-        Verify(WordHtmlConverter.ToParagraphs("before <img alt=\"image description\"> after"));
+        Verify(WordHtmlConverter.ToParagraphs("before <img alt=\"image description\"> after"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">before </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve">image description</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve"> after</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task EmptyTags() =>

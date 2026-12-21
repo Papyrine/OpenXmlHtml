@@ -115,7 +115,23 @@ public class WordStyleMappingTests
             """<h1 class="CustomStyle">Heading should use Heading1 not CustomStyle</h1>""",
             main);
 
-        return Verify(body);
+        return Verify(body)
+            .Snapshot(
+                """
+                <w:body xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:p>
+                    <w:pPr>
+                      <w:pStyle w:val="Heading1" />
+                    </w:pPr>
+                    <w:r>
+                      <w:rPr>
+                        <w:b />
+                      </w:rPr>
+                      <w:t xml:space="preserve">Heading should use Heading1 not CustomStyle</w:t>
+                    </w:r>
+                  </w:p>
+                </w:body>
+                """);
     }
 
     [Test]
@@ -190,7 +206,25 @@ public class WordStyleMappingTests
             """<div class="Body"><p>Inside</p></div><p>After</p>""",
             main);
 
-        return Verify(body);
+        return Verify(body)
+            .Snapshot(
+                """
+                <w:body xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:p>
+                    <w:pPr>
+                      <w:pStyle w:val="Body" />
+                    </w:pPr>
+                    <w:r>
+                      <w:t xml:space="preserve">Inside</w:t>
+                    </w:r>
+                  </w:p>
+                  <w:p>
+                    <w:r>
+                      <w:t xml:space="preserve">After</w:t>
+                    </w:r>
+                  </w:p>
+                </w:body>
+                """);
     }
 
     // An inner block overrides for its own content, and the outer style resumes afterwards.

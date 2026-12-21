@@ -92,15 +92,66 @@ public class WordFontWeightTests
 
     [Test]
     public Task FontWeightNormalResetsBold() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<b>bold <span style="font-weight: normal">not bold</span></b>"""));
+        Verify(WordHtmlConverter.ToParagraphs("""<b>bold <span style="font-weight: normal">not bold</span></b>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                    </w:rPr>
+                    <w:t xml:space="preserve">bold </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:b w:val="false" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">not bold</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task FontWeightLighterResetsBold() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<b>bold <span style="font-weight: lighter">not bold</span></b>"""));
+        Verify(WordHtmlConverter.ToParagraphs("""<b>bold <span style="font-weight: lighter">not bold</span></b>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                    </w:rPr>
+                    <w:t xml:space="preserve">bold </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:b w:val="false" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">not bold</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task FontWeight300ResetsBold() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<b>bold <span style="font-weight: 300">not bold</span></b>"""));
+        Verify(WordHtmlConverter.ToParagraphs("""<b>bold <span style="font-weight: 300">not bold</span></b>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                    </w:rPr>
+                    <w:t xml:space="preserve">bold </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:b w:val="false" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">not bold</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task FontWeightUppercaseBold() =>
@@ -119,7 +170,24 @@ public class WordFontWeightTests
 
     [Test]
     public Task FontStyleNormalResetsItalic() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<i>italic <span style="font-style: normal">not italic</span></i>"""));
+        Verify(WordHtmlConverter.ToParagraphs("""<i>italic <span style="font-style: normal">not italic</span></i>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:i />
+                    </w:rPr>
+                    <w:t xml:space="preserve">italic </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:i w:val="false" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">not italic</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task FontStyleUppercaseItalic() =>
@@ -148,7 +216,24 @@ public class WordFontWeightTests
     [Test]
     public Task FontVariantNormalResetsSmallCaps() =>
         Verify(WordHtmlConverter.ToParagraphs(
-            """<span style="font-variant: small-caps">caps <span style="font-variant: normal">not caps</span></span>"""));
+            """<span style="font-variant: small-caps">caps <span style="font-variant: normal">not caps</span></span>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:smallCaps />
+                    </w:rPr>
+                    <w:t xml:space="preserve">caps </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:smallCaps w:val="false" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">not caps</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task FontVariantSmallCaps() =>
@@ -185,7 +270,24 @@ public class WordFontWeightTests
     [Test]
     public Task TextShadowNoneResetsShadow() =>
         Verify(WordHtmlConverter.ToParagraphs(
-            """<span style="text-shadow: 1px 1px">shadowed <span style="text-shadow: none">not shadowed</span></span>"""));
+            """<span style="text-shadow: 1px 1px">shadowed <span style="text-shadow: none">not shadowed</span></span>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:shadow />
+                    </w:rPr>
+                    <w:t xml:space="preserve">shadowed </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:shadow w:val="false" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">not shadowed</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task TextShadow() =>

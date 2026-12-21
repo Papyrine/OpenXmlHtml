@@ -108,15 +108,63 @@ public class WordColorAndFontTests
     [Test]
     public Task MultipleStyles() =>
         Verify(WordHtmlConverter.ToParagraphs(
-            "<span style=\"font-weight: bold; font-style: italic; color: #0000FF; font-size: 16pt\">styled</span>"));
+            "<span style=\"font-weight: bold; font-style: italic; color: #0000FF; font-size: 16pt\">styled</span>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                      <w:i />
+                      <w:color w:val="0000FF" />
+                      <w:sz w:val="32" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">styled</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task CodeTag() =>
-        Verify(WordHtmlConverter.ToParagraphs("Use <code>Console.WriteLine</code> to print"));
+        Verify(WordHtmlConverter.ToParagraphs("Use <code>Console.WriteLine</code> to print"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">Use </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">Console.WriteLine</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve"> to print</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task SmallTag() =>
-        Verify(WordHtmlConverter.ToParagraphs("normal <small>smaller</small> normal"));
+        Verify(WordHtmlConverter.ToParagraphs("normal <small>smaller</small> normal"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">normal </w:t>
+                  </w:r>
+                  <w:r>
+                    <w:rPr>
+                      <w:sz w:val="19" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">smaller</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve"> normal</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task ColorWithBold() =>

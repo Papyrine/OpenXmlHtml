@@ -2,7 +2,22 @@ public class WordAnchorTests
 {
     [Test]
     public Task SimpleLink() =>
-        Verify(WordHtmlConverter.ToParagraphs("<a href=\"https://example.com\">Example</a>"));
+        Verify(WordHtmlConverter.ToParagraphs("<a href=\"https://example.com\">Example</a>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:color w:val="0563C1" />
+                      <w:u w:val="single" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">Example</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve"> (https://example.com)</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task LinkWithSameText() =>
@@ -22,7 +37,23 @@ public class WordAnchorTests
 
     [Test]
     public Task LinkWithFormatting() =>
-        Verify(WordHtmlConverter.ToParagraphs("<a href=\"https://example.com\"><b>Bold Link</b></a>"));
+        Verify(WordHtmlConverter.ToParagraphs("<a href=\"https://example.com\"><b>Bold Link</b></a>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                      <w:color w:val="0563C1" />
+                      <w:u w:val="single" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">Bold Link</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve"> (https://example.com)</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task LinkInText() =>
@@ -51,13 +82,41 @@ public class WordAnchorTests
     // colouring it to look linked and trailing the url in brackets.
     [Test]
     public Task InternalAnchorLinkInParagraphs() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<a href="#section2">Jump to Section 2</a>"""));
+        Verify(WordHtmlConverter.ToParagraphs("""<a href="#section2">Jump to Section 2</a>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:hyperlink w:anchor="section2">
+                    <w:r>
+                      <w:rPr>
+                        <w:color w:val="0563C1" />
+                        <w:u w:val="single" />
+                      </w:rPr>
+                      <w:t xml:space="preserve">Jump to Section 2</w:t>
+                    </w:r>
+                  </w:hyperlink>
+                </w:p>
+                """);
 
     // "#name" addresses this document, so it needs no part to register against — which is what
     // lets a bookmark link survive a conversion with no document behind it.
     [Test]
     public Task InternalAnchorLinkNeedsNoMainPart() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<a href="#top">Back to top</a>""", null));
+        Verify(WordHtmlConverter.ToParagraphs("""<a href="#top">Back to top</a>""", null))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:hyperlink w:anchor="top">
+                    <w:r>
+                      <w:rPr>
+                        <w:color w:val="0563C1" />
+                        <w:u w:val="single" />
+                      </w:rPr>
+                      <w:t xml:space="preserve">Back to top</w:t>
+                    </w:r>
+                  </w:hyperlink>
+                </w:p>
+                """);
 
     // Asserted rather than snapshotted: the relationship id is generated per part, so a snapshot
     // of it would pin a value that changes every run.
@@ -88,7 +147,22 @@ public class WordAnchorTests
     // " (url)" that is the only thing still carrying the target.
     [Test]
     public Task RelativeLinkKeepsItsUrlSuffix() =>
-        Verify(WordHtmlConverter.ToParagraphs("""<a href="page.html">Page</a>""", NewMainPart()));
+        Verify(WordHtmlConverter.ToParagraphs("""<a href="page.html">Page</a>""", NewMainPart()))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:color w:val="0563C1" />
+                      <w:u w:val="single" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">Page</w:t>
+                  </w:r>
+                  <w:r>
+                    <w:t xml:space="preserve"> (page.html)</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task InternalAnchorLink() =>
@@ -127,7 +201,23 @@ public class WordAnchorTests
     // as ordinary text. It was coloured and underlined all the same.
     [Test]
     public Task AnchorWithoutHrefIsNotStyledAsALink() =>
-        Verify(WordHtmlConverter.ToElements("""<h2><a name="_Toc1">Introduction</a></h2>"""));
+        Verify(WordHtmlConverter.ToElements("""<h2><a name="_Toc1">Introduction</a></h2>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:pPr>
+                    <w:pStyle w:val="Heading2" />
+                  </w:pPr>
+                  <w:bookmarkStart w:name="_Toc1" w:id="1" />
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                    </w:rPr>
+                    <w:t xml:space="preserve">Introduction</w:t>
+                  </w:r>
+                  <w:bookmarkEnd w:id="1" />
+                </w:p>
+                """);
 
     // text-decoration:none on the element whose tag draws the line removes it. Both paths.
     [Test]
@@ -212,7 +302,23 @@ public class WordAnchorTests
     [Test]
     public Task InlineIdIsBookmarked() =>
         Verify(WordHtmlConverter.ToElements(
-            """<p>See <span id="term">the term</span> here.</p>"""));
+            """<p>See <span id="term">the term</span> here.</p>"""))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">See </w:t>
+                  </w:r>
+                  <w:bookmarkStart w:name="term" w:id="1" />
+                  <w:r>
+                    <w:t xml:space="preserve">the term</w:t>
+                  </w:r>
+                  <w:bookmarkEnd w:id="1" />
+                  <w:r>
+                    <w:t xml:space="preserve"> here.</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     // A bookmark id has to be unique in the document. Each call used to count from 1, repeating
     // the ids of the call before and of any bookmark the document already held.

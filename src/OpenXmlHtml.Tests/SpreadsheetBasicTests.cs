@@ -134,19 +134,80 @@ public class SpreadsheetBasicTests
 
     [Test]
     public Task Superscript() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("x<sup>2</sup>"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("x<sup>2</sup>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">x</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:vertAlign val="superscript" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">2</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task Subscript() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("H<sub>2</sub>O"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("H<sub>2</sub>O"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">H</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:vertAlign val="subscript" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">2</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">O</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task LineBreak() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("line one<br>line two"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("line one<br>line two"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">line one</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">line two</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task SelfClosingBreak() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("line one<br/>line two"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("line one<br/>line two"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">line one</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">line two</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task MixedFormatting() =>

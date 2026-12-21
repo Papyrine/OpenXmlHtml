@@ -101,10 +101,41 @@ public class SpreadsheetStyleAttributeTests
     [Test]
     public Task VerticalAlignSuper() =>
         Verify(SpreadsheetHtmlConverter.ToInlineString(
-            "E = mc<span style=\"vertical-align: super\">2</span>"));
+            "E = mc<span style=\"vertical-align: super\">2</span>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">E = mc</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:vertAlign val="superscript" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">2</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task VerticalAlignSub() =>
         Verify(SpreadsheetHtmlConverter.ToInlineString(
-            "H<span style=\"vertical-align: sub\">2</span>O"));
+            "H<span style=\"vertical-align: sub\">2</span>O"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">H</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:vertAlign val="subscript" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">2</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">O</x:t>
+                  </x:r>
+                </x:is>
+                """);
 }

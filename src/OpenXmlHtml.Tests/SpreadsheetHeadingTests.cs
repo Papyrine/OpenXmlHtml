@@ -96,5 +96,23 @@ public class SpreadsheetHeadingTests
 
     [Test]
     public Task HeadingFollowedByParagraph() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("<h2>Heading</h2><p>Body text</p>"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("<h2>Heading</h2><p>Body text</p>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:rPr>
+                      <x:b />
+                    </x:rPr>
+                    <x:t xml:space="preserve">Heading</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">Body text</x:t>
+                  </x:r>
+                </x:is>
+                """);
 }

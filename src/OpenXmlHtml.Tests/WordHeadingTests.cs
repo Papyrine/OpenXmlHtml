@@ -51,7 +51,23 @@ public class WordHeadingTests
 
     [Test]
     public Task HeadingFollowedByParagraph() =>
-        Verify(WordHtmlConverter.ToParagraphs("<h2>Heading</h2><p>Body text</p>"));
+        Verify(WordHtmlConverter.ToParagraphs("<h2>Heading</h2><p>Body text</p>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                    </w:rPr>
+                    <w:t xml:space="preserve">Heading</w:t>
+                  </w:r>
+                </w:p>
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:t xml:space="preserve">Body text</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task HeadingStyles() =>

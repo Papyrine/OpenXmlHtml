@@ -130,15 +130,66 @@ public class SpreadsheetFontTests
 
     [Test]
     public Task SmallTag() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("normal <small>smaller</small> normal"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("normal <small>smaller</small> normal"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">normal </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:sz val="9.6" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">smaller</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve"> normal</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task CodeTag() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("normal <code>monospace</code> normal"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("normal <code>monospace</code> normal"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">normal </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:rFont val="Courier New" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">monospace</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve"> normal</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task KbdTag() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("Press <kbd>Ctrl+C</kbd> to copy"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("Press <kbd>Ctrl+C</kbd> to copy"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">Press </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:rFont val="Courier New" />
+                    </x:rPr>
+                    <x:t xml:space="preserve">Ctrl+C</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve"> to copy</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task Base64ImageSkipped()
@@ -162,5 +213,19 @@ public class SpreadsheetFontTests
     [Test]
     public Task ImageWithAltTextInSpreadsheet() =>
         Verify(SpreadsheetHtmlConverter.ToInlineString(
-            """before <img src="https://example.com/logo.png" alt="Logo"> after"""));
+            """before <img src="https://example.com/logo.png" alt="Logo"> after"""))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">before </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">Logo</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve"> after</x:t>
+                  </x:r>
+                </x:is>
+                """);
 }

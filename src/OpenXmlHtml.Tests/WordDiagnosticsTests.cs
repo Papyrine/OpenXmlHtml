@@ -37,7 +37,24 @@ public class WordDiagnosticsTests
               <col width="50%">
               <tr><td>A</td><td>B</td></tr>
             </table>
-            """));
+            """))
+            .Snapshot(
+                """
+                [
+                  {
+                    Kind: IgnoredAttribute,
+                    Name: width,
+                    Value: 50%,
+                    Reason: w:gridCol takes an absolute width, so this column width could not be resolved to one
+                  },
+                  {
+                    Kind: IgnoredAttribute,
+                    Name: width,
+                    Value: 50%,
+                    Reason: w:gridCol takes an absolute width, so this column width could not be resolved to one
+                  }
+                ]
+                """);
 
     [Test]
     public Task ColPercentageWidthCss() =>
@@ -240,7 +257,22 @@ public class WordDiagnosticsTests
             {
                 OnDiagnostic = diagnostics.Add
             });
-        return Verify(diagnostics);
+        return Verify(diagnostics)
+            .Snapshot(
+                """
+                [
+                  {
+                    Kind: UnsupportedElement,
+                    Name: img,
+                    Reason: an image part requires a MainDocumentPart
+                  },
+                  {
+                    Kind: UnsupportedElement,
+                    Name: svg,
+                    Reason: an image part requires a MainDocumentPart
+                  }
+                ]
+                """);
     }
 
     // The flat segment path loses the same two images for the same reason, so it says the same
@@ -256,7 +288,22 @@ public class WordDiagnosticsTests
             {
                 OnDiagnostic = diagnostics.Add
             });
-        return Verify(diagnostics);
+        return Verify(diagnostics)
+            .Snapshot(
+                """
+                [
+                  {
+                    Kind: UnsupportedElement,
+                    Name: img,
+                    Reason: an image part requires a MainDocumentPart
+                  },
+                  {
+                    Kind: UnsupportedElement,
+                    Name: svg,
+                    Reason: an image part requires a MainDocumentPart
+                  }
+                ]
+                """);
     }
 
     static string ImageHtml =>
@@ -295,7 +342,23 @@ public class WordDiagnosticsTests
             });
 
         await Assert.That(segmentPath).IsEquivalentTo(elementPath, CollectionOrdering.Matching);
-        await Verify(elementPath);
+        await Verify(elementPath)
+            .Snapshot(
+                """
+                [
+                  {
+                    Kind: IgnoredAttribute,
+                    Name: src,
+                    Value: https://cdn.example.com/logo.png,
+                    Reason: blocked by HtmlConvertSettings.WebImages
+                  },
+                  {
+                    Kind: UnsupportedElement,
+                    Name: iframe,
+                    Reason: no Word equivalent
+                  }
+                ]
+                """);
     }
 
     // The test-time use the sink exists for: markup believed fully supported reports nothing.

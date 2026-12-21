@@ -22,7 +22,25 @@ public class SpreadsheetTableTests
     [Test]
     public Task TableWithCaption() =>
         Verify(SpreadsheetHtmlConverter.ToInlineString(
-            "<table><caption>Table 1</caption><tr><td>data</td></tr></table>"));
+            "<table><caption>Table 1</caption><tr><td>data</td></tr></table>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:rPr>
+                      <x:b />
+                    </x:rPr>
+                    <x:t xml:space="preserve">Table 1</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">data</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task TableWithTfoot() =>
@@ -36,7 +54,22 @@ public class SpreadsheetTableTests
                 <tr><td>total</td></tr>
               </tfoot>
             </table>
-            """));
+            """))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">row</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">
+                </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">total</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task SingleCellTable() =>
@@ -63,5 +96,19 @@ public class SpreadsheetTableTests
     [Test]
     public Task ColElement() =>
         Verify(SpreadsheetHtmlConverter.ToInlineString(
-            "<table><col><col><tr><td>A</td><td>B</td></tr></table>"));
+            "<table><col><col><tr><td>A</td><td>B</td></tr></table>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">A</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">	</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">B</x:t>
+                  </x:r>
+                </x:is>
+                """);
 }

@@ -39,7 +39,21 @@ public class WordNestedTests
 
     [Test]
     public Task DeeplyNested() =>
-        Verify(WordHtmlConverter.ToParagraphs("<b><i><u><s>all formats</s></u></i></b>"));
+        Verify(WordHtmlConverter.ToParagraphs("<b><i><u><s>all formats</s></u></i></b>"))
+            .Snapshot(
+                """
+                <w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:r>
+                    <w:rPr>
+                      <w:b />
+                      <w:i />
+                      <w:strike />
+                      <w:u w:val="single" />
+                    </w:rPr>
+                    <w:t xml:space="preserve">all formats</w:t>
+                  </w:r>
+                </w:p>
+                """);
 
     [Test]
     public Task MixedContent() =>

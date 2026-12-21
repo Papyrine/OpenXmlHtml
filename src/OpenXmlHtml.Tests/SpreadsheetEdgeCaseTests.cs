@@ -2,7 +2,25 @@ public class SpreadsheetEdgeCaseTests
 {
     [Test]
     public Task UnclosedTags() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("<b>bold <i>italic"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("<b>bold <i>italic"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:rPr>
+                      <x:b />
+                    </x:rPr>
+                    <x:t xml:space="preserve">bold </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:rPr>
+                      <x:b />
+                      <x:i />
+                    </x:rPr>
+                    <x:t xml:space="preserve">italic</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task ExtraClosingTags() =>
@@ -70,7 +88,21 @@ public class SpreadsheetEdgeCaseTests
 
     [Test]
     public Task ImageAlt() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("before <img alt=\"image description\"> after"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("before <img alt=\"image description\"> after"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:t xml:space="preserve">before </x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve">image description</x:t>
+                  </x:r>
+                  <x:r>
+                    <x:t xml:space="preserve"> after</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task SpanWithNoStyle() =>

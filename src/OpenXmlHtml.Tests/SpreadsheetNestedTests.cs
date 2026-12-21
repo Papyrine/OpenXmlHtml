@@ -43,7 +43,21 @@ public class SpreadsheetNestedTests
 
     [Test]
     public Task DeeplyNested() =>
-        Verify(SpreadsheetHtmlConverter.ToInlineString("<b><i><u><s>all formats</s></u></i></b>"));
+        Verify(SpreadsheetHtmlConverter.ToInlineString("<b><i><u><s>all formats</s></u></i></b>"))
+            .Snapshot(
+                """
+                <x:is xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                  <x:r>
+                    <x:rPr>
+                      <x:b />
+                      <x:i />
+                      <x:u />
+                      <x:strike />
+                    </x:rPr>
+                    <x:t xml:space="preserve">all formats</x:t>
+                  </x:r>
+                </x:is>
+                """);
 
     [Test]
     public Task MixedContent() =>
